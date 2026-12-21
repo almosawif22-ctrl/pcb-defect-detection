@@ -122,7 +122,7 @@ if uploaded_file is not None:
         )
 
     # ---------------- TAB 2: OPENCV PIPELINE ----------------
-with tab2:
+    with tab2:
         st.subheader("Classical Spatial Filtering Pipeline (Course Curriculum)")
         gray = cv2.cvtColor(img_np, cv2.COLOR_RGB2GRAY)
 
@@ -143,13 +143,13 @@ with tab2:
 
         c1, c2 = st.columns(2)
         with c1:
-            st.image(gaussian_out, caption=f"1. Gaussian Filter (Kernel={kernel_size}x{kernel_size})", use_container_width=True)
-            st.image(sobel_out, caption=f"3. Sobel Filter (1st Derivative, k={sobel_ksize})", use_container_width=True)
+            st.image(gaussian_out, caption=f"1. Gaussian Filter (Kernel={kernel_size}x{kernel_size})", width="stretch")
+            st.image(sobel_out, caption=f"3. Sobel Filter (1st Derivative, k={sobel_ksize})", width="stretch")
         with c2:
-            st.image(median_out, caption=f"2. Median Filter (Non-Linear, Kernel={kernel_size}x{kernel_size})", use_container_width=True)
-            st.image(laplacian_out, caption="4. Laplacian Filter (2nd Derivative)", use_container_width=True)
+            st.image(median_out, caption=f"2. Median Filter (Non-Linear, Kernel={kernel_size}x{kernel_size})", width="stretch")
+            st.image(laplacian_out, caption="4. Laplacian Filter (2nd Derivative)", width="stretch")
 
-    # ---------------- TAB 3: ANALYTICS & REPORT ---------------- 
+    # ---------------- TAB 3: ANALYTICS & REPORT ----------------
     with tab3:
         if len(boxes) == 0:
             st.success("All clear! No defects were detected on this PCB board.")
