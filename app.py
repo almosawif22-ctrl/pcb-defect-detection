@@ -71,11 +71,10 @@ uploaded_file = st.file_uploader("Upload a PCB Image (JPG, JPEG, PNG)", type=["j
 
 if uploaded_file is not None:
     image = Image.open(uploaded_file).convert("RGB")
-    img_np = np.array(image)
- if image.width > 800:
+    if image.width > 800:
         ratio = 800 / image.width
         image = image.resize((800, int(image.height * ratio)))
-        img_np = np.array(image)
+    img_np = np.array(image)
 
     # Run Inference & Measure Time
     start_time = time.time()
