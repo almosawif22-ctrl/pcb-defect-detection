@@ -149,7 +149,7 @@ with tab2:
             st.image(median_out, caption=f"2. Median Filter (Non-Linear, Kernel={kernel_size}x{kernel_size})", use_container_width=True)
             st.image(laplacian_out, caption="4. Laplacian Filter (2nd Derivative)", use_container_width=True)
 
-    # ---------------- TAB 3: ANALYTICS & REPORT ----------------
+    # ---------------- TAB 3: ANALYTICS & REPORT ---------------- 
     with tab3:
         if len(boxes) == 0:
             st.success("All clear! No defects were detected on this PCB board.")
