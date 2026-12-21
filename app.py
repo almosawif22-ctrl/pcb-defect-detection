@@ -123,26 +123,25 @@ if uploaded_file is not None:
 
     # ---------------- TAB 2: OPENCV PIPELINE ----------------
 with tab2:
-    st.subheader("Classical Spatial Filtering Pipeline (Course Curriculum)")
-    
-    # تحويل الصورة للرمادي أولاً لتطبيق الفلاتر المكانية
-    gray = cv2.cvtColor(img_np, cv2.COLOR_RGB2GRAY)
-    
-    # 1. Gaussian Filter (Linear Smoothing)
-    gaussian_out = cv2.GaussianBlur(gray, (kernel_size, kernel_size), 0)
-    
-    # 2. Median Filter (Non-Linear Noise Removal)
-    median_out = cv2.medianBlur(gray, kernel_size)
-    
-    # 3. Sobel Filter (1st-Order Derivative Edge Detection)
-    sobel_x = cv2.Sobel(gaussian_out, cv2.CV_64F, 1, 0, ksize=sobel_ksize)
-    sobel_y = cv2.Sobel(gaussian_out, cv2.CV_64F, 0, 1, ksize=sobel_ksize)
-    sobel_out = cv2.convertScaleAbs(cv2.magnitude(sobel_x, sobel_y))
-    
-    # 4. Laplacian Filter (2nd-Order Derivative Sharpening/Edges)
-    laplacian_raw = cv2.Laplacian(gaussian_out, cv2.CV_64F, ksize=3)
-    laplacian_out = cv2.convertScaleAbs(laplacian_raw)
- c1, c2 = st.columns(2)
+        st.subheader("Classical Spatial Filtering Pipeline (Course Curriculum)")
+        gray = cv2.cvtColor(img_np, cv2.COLOR_RGB2GRAY)
+
+        # 1. Gaussian Filter (Linear Smoothing)
+        gaussian_out = cv2.GaussianBlur(gray, (kernel_size, kernel_size), 0)
+
+        # 2. Median Filter (Non-Linear Noise Removal)
+        median_out = cv2.medianBlur(gray, kernel_size)
+
+        # 3. Sobel Filter (1st-Order Derivative Edge Detection)
+        sobel_x = cv2.Sobel(gaussian_out, cv2.CV_64F, 1, 0, ksize=sobel_ksize)
+        sobel_y = cv2.Sobel(gaussian_out, cv2.CV_64F, 0, 1, ksize=sobel_ksize)
+        sobel_out = cv2.convertScaleAbs(cv2.magnitude(sobel_x, sobel_y))
+
+        # 4. Laplacian Filter (2nd-Order Derivative Sharpening/Edges)
+        laplacian_raw = cv2.Laplacian(gaussian_out, cv2.CV_64F, ksize=3)
+        laplacian_out = cv2.convertScaleAbs(laplacian_raw)
+
+        c1, c2 = st.columns(2)
         with c1:
             st.image(gaussian_out, caption=f"1. Gaussian Filter (Kernel={kernel_size}x{kernel_size})", use_container_width=True)
             st.image(sobel_out, caption=f"3. Sobel Filter (1st Derivative, k={sobel_ksize})", use_container_width=True)
