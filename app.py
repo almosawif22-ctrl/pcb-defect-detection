@@ -54,10 +54,9 @@ st.sidebar.header("⚙️ System Configuration")
 st.sidebar.subheader("1. YOLOv8 Parameters")
 conf_threshold = st.sidebar.slider("Confidence Threshold", 0.10, 1.00, 0.25, 0.05)
 
-st.sidebar.subheader("2. OpenCV DIP Parameters")
-gaussian_k = st.sidebar.slider("Gaussian Blur Kernel Size", 1, 15, 5, step=2)
-canny_low = st.sidebar.slider("Canny Lower Threshold", 10, 150, 50, step=10)
-canny_high = st.sidebar.slider("Canny Upper Threshold", 50, 300, 150, step=10)
+st.sidebar.subheader("2. Course Spatial Filters")
+kernel_size = st.sidebar.slider("Filter Kernel Size (Gaussian / Median)", 1, 15, 5, step=2)
+sobel_ksize = st.sidebar.slider("Sobel Derivative Kernel Size", 1, 7, 3, step=2)
 
 st.sidebar.markdown("---")
 st.sidebar.info(
@@ -123,24 +122,34 @@ if uploaded_file is not None:
         )
 
     # ---------------- TAB 2: OPENCV PIPELINE ----------------
-    with tab2:
-        st.subheader("Classical Digital Image Processing Stages")
-
-        gray = cv2.cvtColor(img_np, cv2.COLOR_RGB2GRAY)
-        blurred = cv2.GaussianBlur(gray, (gaussian_k, gaussian_k), 0)
-        thresh = cv2.adaptiveThreshold(
-            blurred, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C, cv2.THRESH_BINARY, 11, 2
-        )
-        edges = cv2.Canny(blurred, canny_low, canny_high)
-
-        c1, c2 = st.columns(2)
-        with c1:
-            st.image(gray, caption="Stage 1: Grayscale Conversion", width="stretch")
-            st.image(thresh, caption="Stage 3: Adaptive Gaussian Thresholding", width="stretch")
-        with c2:
-            st.image(blurred, caption=f"Stage 2: Gaussian Blur (Kernel: {gaussian_k}×{gaussian_k})", width="stretch")
-            st.image(edges, caption=f"Stage 4: Canny Edge Detection ({canny_low}, {canny_high})", width="stretch")
-
+with tab2:
+    st.subheader("Classical Spatial Filtering Pipeline (Course Curriculum)")
+    
+    # تحويل الصورة للرمادي أولاً لتطبيق الفلاتر المكانية
+    gray = cv2.cvtColor(img_np, cv2.COLOR_RGB2GRAY)
+    
+    # 1. Gaussian Filter (Linear Smoothing)
+    gaussian_out = cv2.GaussianBlur(gray, (kernel_size, kernel_size), 0)
+    
+    # 2. Median Filter (Non-Linear Noise Removal)
+    median_out = cv2.medianBlur(gray, kernel_size)
+    
+    # 3. Sobel Filter (1st-Order Derivative Edge Detection)
+    sobel_x = cv2.Sobel(gaussian_out, cv2.CV_64F, 1, 0, ksize=sobel_ksize)
+    sobel_y = cv2.Sobel(gaussian_out, cv2.CV_64F, 0, 1, ksize=sobel_ksize)
+    sobel_out = cv2.convertScaleAbs(cv2.magnitude(sobel_x, sobel_y))
+    
+    # 4. Laplacian Filter (2nd-Order Derivative Sharpening/Edges)
+    laplacian_raw = cv2.Laplacian(gaussian_out, cv2.CV_64F, ksize=3)
+    laplacian_out = cv2.convertScaleAbs(laplacian_raw)
+    
+    c1, c2 = st.columns(2)
+    with c1:
+        st.image(gaussian_out, caption=f"1. Gaussian Filter (Kernel={kernel_size}x{kernel_size})", use_container_width=True)
+        st.image(sobel_out, caption=f"3. Sobel Filter (1st Derivative, k={sobel_ksize})", use_container_width=True)
+    with c2:
+        st.image(median_out, caption=f"2. Median Filter (Non-Linear, Kernel={kernel_size}x{kernel_size})", use_container_width=True)
+        st.image(laplacian_out, caption="4. Laplacian Filter (2nd Derivative)", use_container_width=True)
     # ---------------- TAB 3: ANALYTICS & REPORT ----------------
     with tab3:
         if len(boxes) == 0:
