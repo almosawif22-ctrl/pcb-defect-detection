@@ -142,14 +142,14 @@ with tab2:
     # 4. Laplacian Filter (2nd-Order Derivative Sharpening/Edges)
     laplacian_raw = cv2.Laplacian(gaussian_out, cv2.CV_64F, ksize=3)
     laplacian_out = cv2.convertScaleAbs(laplacian_raw)
-    
-    c1, c2 = st.columns(2)
-    with c1:
-        st.image(gaussian_out, caption=f"1. Gaussian Filter (Kernel={kernel_size}x{kernel_size})", use_container_width=True)
-        st.image(sobel_out, caption=f"3. Sobel Filter (1st Derivative, k={sobel_ksize})", use_container_width=True)
-    with c2:
-        st.image(median_out, caption=f"2. Median Filter (Non-Linear, Kernel={kernel_size}x{kernel_size})", use_container_width=True)
-        st.image(laplacian_out, caption="4. Laplacian Filter (2nd Derivative)", use_container_width=True)
+ c1, c2 = st.columns(2)
+        with c1:
+            st.image(gaussian_out, caption=f"1. Gaussian Filter (Kernel={kernel_size}x{kernel_size})", use_container_width=True)
+            st.image(sobel_out, caption=f"3. Sobel Filter (1st Derivative, k={sobel_ksize})", use_container_width=True)
+        with c2:
+            st.image(median_out, caption=f"2. Median Filter (Non-Linear, Kernel={kernel_size}x{kernel_size})", use_container_width=True)
+            st.image(laplacian_out, caption="4. Laplacian Filter (2nd Derivative)", use_container_width=True)
+
     # ---------------- TAB 3: ANALYTICS & REPORT ----------------
     with tab3:
         if len(boxes) == 0:
