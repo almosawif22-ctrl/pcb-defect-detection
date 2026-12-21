@@ -72,10 +72,14 @@ uploaded_file = st.file_uploader("Upload a PCB Image (JPG, JPEG, PNG)", type=["j
 if uploaded_file is not None:
     image = Image.open(uploaded_file).convert("RGB")
     img_np = np.array(image)
+ if image.width > 800:
+        ratio = 800 / image.width
+        image = image.resize((800, int(image.height * ratio)))
+        img_np = np.array(image)
 
     # Run Inference & Measure Time
     start_time = time.time()
-    results = model.predict(source=img_np, conf=conf_threshold, verbose=False)
+    results = model.predict(source=img_np, conf=conf_threshold, imgsz=640, verbose=False)
     inference_time_ms = (time.time() - start_time) * 1000
     res = results[0]
     boxes = res.boxes
