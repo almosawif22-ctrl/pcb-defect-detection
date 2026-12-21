@@ -54,10 +54,6 @@ st.sidebar.header("⚙️ System Configuration")
 st.sidebar.subheader("1. YOLOv8 Parameters")
 conf_threshold = st.sidebar.slider("Confidence Threshold", 0.10, 1.00, 0.25, 0.05)
 
-st.sidebar.subheader("2. Course Spatial Filters")
-kernel_size = st.sidebar.slider("Filter Kernel Size (Gaussian / Median)", 1, 15, 5, step=2)
-sobel_ksize = st.sidebar.slider("Sobel Derivative Kernel Size", 1, 7, 3, step=2)
-
 st.sidebar.markdown("---")
 st.sidebar.info(
     "**Model Info:** YOLOv8s\n\n"
@@ -127,14 +123,14 @@ if uploaded_file is not None:
         gray = cv2.cvtColor(img_np, cv2.COLOR_RGB2GRAY)
 
         # 1. Gaussian Filter (Linear Smoothing)
-        gaussian_out = cv2.GaussianBlur(gray, (kernel_size, kernel_size), 0)
+        gaussian_out = cv2.GaussianBlur(gray, (5, 5), 0)
 
         # 2. Median Filter (Non-Linear Noise Removal)
-        median_out = cv2.medianBlur(gray, kernel_size)
+        median_out = cv2.medianBlur(gray, 5)
 
         # 3. Sobel Filter (1st-Order Derivative Edge Detection)
-        sobel_x = cv2.Sobel(gaussian_out, cv2.CV_64F, 1, 0, ksize=sobel_ksize)
-        sobel_y = cv2.Sobel(gaussian_out, cv2.CV_64F, 0, 1, ksize=sobel_ksize)
+        sobel_x = cv2.Sobel(gaussian_out, cv2.CV_64F, 1, 0, ksize=3)
+        sobel_y = cv2.Sobel(gaussian_out, cv2.CV_64F, 0, 1, ksize=3)
         sobel_out = cv2.convertScaleAbs(cv2.magnitude(sobel_x, sobel_y))
 
         # 4. Laplacian Filter (2nd-Order Derivative Sharpening/Edges)
@@ -143,10 +139,10 @@ if uploaded_file is not None:
 
         c1, c2 = st.columns(2)
         with c1:
-            st.image(gaussian_out, caption=f"1. Gaussian Filter (Kernel={kernel_size}x{kernel_size})", width="stretch")
-            st.image(sobel_out, caption=f"3. Sobel Filter (1st Derivative, k={sobel_ksize})", width="stretch")
+            st.image(gaussian_out, caption="1. Gaussian Filter (Kernel=5x5)", width="stretch")
+            st.image(sobel_out, caption="3. Sobel Filter (1st Derivative, k=3)", width="stretch")
         with c2:
-            st.image(median_out, caption=f"2. Median Filter (Non-Linear, Kernel={kernel_size}x{kernel_size})", width="stretch")
+            st.image(median_out, caption="2. Median Filter (Non-Linear, Kernel=5x5)", width="stretch")
             st.image(laplacian_out, caption="4. Laplacian Filter (2nd Derivative)", width="stretch")
 
     # ---------------- TAB 3: ANALYTICS & REPORT ----------------
